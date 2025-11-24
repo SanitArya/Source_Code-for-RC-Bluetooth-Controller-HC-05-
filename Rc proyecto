@@ -1,0 +1,167 @@
+#include "BluetoothSerial.h"
+
+String device_name = "ESP32-BT-Slave";
+
+// Check if Bluetooth is available
+#if !defined(CONFIG_BT_ENABLED) || !defined(CONFIG_BLUEDROID_ENABLED)
+#error Bluetooth is not enabled! Please run `make menuconfig` to and enable it
+#endif
+
+// Check Serial Port Profile
+#if !defined(CONFIG_BT_SPP_ENABLED)
+#error Serial Port Profile for Bluetooth is not available or not enabled. It is only available for the ESP32 chip.
+#endif
+
+BluetoothSerial SerialBT;
+
+char myChar;
+// puente h
+int AIN1=26; //motor base
+int AIN2=27; //motor base
+int BIN3= 12; //motor base
+int BIN4= 14; //motor base
+int PWMA= 25; //motor base
+int PWMB=13; //Motor base
+
+int velA= 60;
+int velB= 60;
+
+void setup() {
+   Serial.begin(115200);
+  SerialBT.begin(device_name);  //Bluetooth device name
+  //SerialBT.deleteAllBondedDevices(); // Uncomment this to delete paired devices; Must be called after begin
+  Serial.printf("The device with name \"%s\" is started.\nNow you can pair it with Bluetooth!\n", device_name.c_str());
+  pinMode(AIN1,OUTPUT);
+  pinMode(AIN2,OUTPUT);
+  pinMode(BIN3,OUTPUT);
+  pinMode(BIN4,OUTPUT);
+   pinMode(PWMA,OUTPUT);
+  pinMode(PWMB,OUTPUT);
+  pinMode(2,OUTPUT);
+}
+
+void loop() {
+  if (Serial.available()) {
+    SerialBT.write(Serial.read());
+  }
+  if (SerialBT.available()) {
+    Serial.write(SerialBT.read());
+    myChar=SerialBT.read();
+    Serial.println("");
+  }
+  
+    if(myChar=='F'){
+      digitalWrite(2, HIGH);
+       Serial.print(myChar);
+       Serial.println("hola");
+      adelante();
+    }
+    if(myChar=='B'){
+       Serial.print(myChar);
+       Serial.println("hola");
+       digitalWrite(2, HIGH);
+      reversa();
+    }
+    if(myChar=='L'){
+       Serial.print(myChar);
+       Serial.println("hola");
+      digitalWrite(2, HIGH);
+      izquierda();
+    }
+    if(myChar=='R'){
+      Serial.print(myChar);
+      Serial.println("hola");
+      digitalWrite(2, HIGH);
+      derecha();
+    }
+    if(myChar=='S'){ //"p" dato para parar mando de xbox one que envia la app y "S" desde el celular con app
+       Serial.print(myChar);
+       Serial.println("hola");
+       digitalWrite(2, LOW);
+      parar(); 
+    } 
+    if(myChar=='1'){
+      Serial.println(myChar);
+      velA= 100;
+      velB= 100;
+    } 
+    if(myChar=='2'){
+       Serial.println(myChar);
+      velA= 120;
+      velB= 120;
+    } 
+    if(myChar=='3'){
+       Serial.println(myChar);
+      velA= 140;
+      velB= 140;
+    } 
+    if(myChar=='4'){
+      velA= 150;
+      velB= 150;
+    } 
+    if(myChar=='5'){
+      velA= 160;
+      velB= 160;
+    } 
+    if(myChar=='6'){
+      velA= 170;
+      velB= 170;
+    } 
+    if(myChar=='7'){
+      velA= 180;
+      velB= 180;    } 
+    if(myChar=='8'){
+      velA= 190;
+      velB= 190;
+    } 
+    if(myChar=='9'){
+      velA= 200;
+      velB= 200;
+    } 
+    if(myChar=='q'){
+      velA= 255;
+      velB= 255;
+    } 
+  
+}
+
+void adelante(){
+  analogWrite(PWMA,velA);
+  analogWrite(PWMB,velB);
+  digitalWrite(AIN1,HIGH);
+  digitalWrite(AIN2,LOW);
+  digitalWrite(BIN3,HIGH);
+  digitalWrite(BIN4,LOW);
+  }
+ void reversa(){
+  analogWrite(PWMA,velA);
+  analogWrite(PWMB,velB);
+  digitalWrite(AIN1,LOW);
+  digitalWrite(AIN2,HIGH);
+  digitalWrite(BIN3,LOW);
+  digitalWrite(BIN4,HIGH);
+  }
+  void izquierda(){
+  analogWrite(PWMA,velA);
+  analogWrite(PWMB,velB);
+  digitalWrite(AIN1,HIGH);
+  digitalWrite(AIN2,LOW);
+  digitalWrite(BIN3,LOW);
+  digitalWrite(BIN4,LOW);
+  }
+  void derecha(){
+  analogWrite(PWMA,velA);
+  analogWrite(PWMB,velB);
+  digitalWrite(AIN1,LOW);
+  digitalWrite(AIN2,LOW);
+  digitalWrite(BIN3,HIGH);
+  digitalWrite(BIN4,LOW);
+  }
+  void parar(){
+  analogWrite(PWMA,velA);
+  analogWrite(PWMB,velB);
+  digitalWrite(AIN1,LOW);
+  digitalWrite(AIN2,LOW);
+  digitalWrite(BIN3,LOW);
+  digitalWrite(BIN4,LOW);
+  }
