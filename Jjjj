@@ -1,0 +1,70 @@
+char t;
+
+void setup() {
+  pinMode(13, OUTPUT);  // Motor Izquierdo Avanzar
+  pinMode(12, OUTPUT);  // Motor Izquierdo Retroceder
+  pinMode(11, OUTPUT);  // Motor Derecho Avanzar
+  pinMode(10, OUTPUT);  // Motor Derecho Retroceder
+  pinMode(9, OUTPUT);   // LED
+  Serial.begin(9600);
+}
+
+void loop() {
+  if (Serial.available()) {
+    t = Serial.read();
+    Serial.println(t);
+  }
+
+  // --- LOGICA DE MOTORES ---
+  
+  if (t == 'F') { // ADELANTE
+    // Activamos avance, apagamos retroceso
+    digitalWrite(13, HIGH);
+    digitalWrite(12, LOW);
+    digitalWrite(11, HIGH);
+    digitalWrite(10, LOW);
+  } 
+  
+  else if (t == 'B') { // ATRAS
+    // Activamos retroceso, apagamos avance
+    digitalWrite(13, LOW);
+    digitalWrite(12, HIGH);
+    digitalWrite(11, LOW);
+    digitalWrite(10, HIGH);
+  } 
+  
+  else if (t == 'L') { // IZQUIERDA (Giro sobre su eje o suave)
+    // Para girar a la Izquierda, movemos motor derecho, paramos el izquierdo
+    digitalWrite(13, LOW);  // Paramos motor izquierdo
+    digitalWrite(12, LOW);
+    digitalWrite(11, HIGH); // Movemos motor derecho
+    digitalWrite(10, LOW);
+  } 
+  
+  else if (t == 'R') { // DERECHA
+    // Para girar a Derecha, movemos motor izquierdo, paramos el derecho
+    digitalWrite(13, HIGH); // Movemos motor izquierdo
+    digitalWrite(12, LOW);
+    digitalWrite(11, LOW);  // Paramos motor derecho
+    digitalWrite(10, LOW);
+  } 
+  
+  else if (t == 'S') { // STOP
+    digitalWrite(13, LOW);
+    digitalWrite(12, LOW);
+    digitalWrite(11, LOW);
+    digitalWrite(10, LOW);
+  }
+
+  // --- LOGICA DE LUCES (Independiente) ---
+  
+  if (t == 'W') { // Luces ON
+    digitalWrite(9, HIGH);
+  } 
+  else if (t == 'w') { // Luces OFF
+    digitalWrite(9, LOW);
+  }
+  
+  // Pequeño delay para estabilidad, aunque no es estrictamente necesario
+  delay(10); 
+}
